@@ -1,0 +1,13 @@
+{
+  "name": "spinnix-sandbox-api",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Sandbox API for integrating with Spinnix coin and crash games",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

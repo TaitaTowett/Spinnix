@@ -1,0 +1,266 @@
+openapi: 3.1.0
+info:
+  title: Spinnix Sandbox API
+  version: 0.1.0
+  description: >-
+    Sandbox-only coin and crash game API. No real money, deposits, or payouts
+    are supported. Data is held in memory and resets when the server restarts.
+servers:
+  - url: http://127.0.0.1:4173
+    description: Local sandbox
+security:
+  - bearerAuth: []
+paths:
+  /healthz:
+    get:
+      security: []
+      summary: Sandbox health check
+      responses:
+        "200":
+          description: The sandbox is available.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: string, const: ok }
+                  mode: { type: string, const: sandbox }
+                  realMoney: { type: boolean, const: false }
+  /admin/v1/revenue:
+    get:
+      security:
+        - adminAuth: []
+      summary: Read simulated owner revenue
+      description: Sandbox-only settled stakes minus payouts. This is not withdrawable revenue.
+      responses:
+        "200":
+          description: Simulated revenue totals.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Revenue"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /api/v1/games:
+    get:
+      summary: List supported games and rules
+      responses:
+        "200":
+          description: Game catalog.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  mode: { type: string, const: sandbox }
+                  currency: { type: string, const: KES }
+                  games:
+                    type: array
+                    items:
+                      oneOf:
+                        - type: object
+                          required: [id, choices, winningPayoutMultiplier, houseEdgePercent]
+                          properties:
+                            id: { type: string, const: coin }
+                            choices:
+                              type: array
+                              items: { type: string, enum: [Heads, Tails] }
+                            winningPayoutMultiplier: { type: number, const: 1.9 }
+                            houseEdgePercent: { type: number, const: 5 }
+                        - type: object
+                          required: [id, minimumMultiplier, maximumMultiplier, feePercent, targetHouseEdgePercent]
+                          properties:
+                            id: { type: string, const: crash }
+                            minimumMultiplier: { type: number, const: 1.01 }
+                            maximumMultiplier: { type: number, const: 50 }
+                            feePercent: { type: number, const: 5 }
+                            targetHouseEdgePercent: { type: number, const: 5 }
+  /api/v1/wallets/{playerId}:
+    parameters:
+      - $ref: "#/components/parameters/playerId"
+    get:
+      summary: Read or initialize a demo wallet
+      responses:
+        "200":
+          description: Sandbox wallet.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Wallet"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /api/v1/wallets/{playerId}/top-ups:
+    parameters:
+      - $ref: "#/components/parameters/playerId"
+    post:
+      summary: Add fake sandbox credit
+      description: This endpoint never initiates a payment.
+      parameters:
+        - $ref: "#/components/parameters/idempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [amount]
+              properties:
+                amount: { type: integer, minimum: 10, maximum: 1000, multipleOf: 10 }
+      responses:
+        "200":
+          description: Updated sandbox wallet.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Wallet"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /api/v1/bets:
+    post:
+      summary: Place a coin bet or start a crash bet
+      parameters:
+        - $ref: "#/components/parameters/idempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - type: object
+                  required: [playerId, game, stake, choice]
+                  properties:
+                    playerId: { type: string, minLength: 1, maxLength: 64 }
+                    game: { type: string, const: coin }
+                    stake: { type: integer, minimum: 10, maximum: 1000, multipleOf: 10 }
+                    choice: { type: string, enum: [Heads, Tails] }
+                - type: object
+                  required: [playerId, game, stake]
+                  properties:
+                    playerId: { type: string, minLength: 1, maxLength: 64 }
+                    game: { type: string, const: crash }
+                    stake: { type: integer, minimum: 10, maximum: 1000, multipleOf: 10 }
+      responses:
+        "201":
+          description: Settled coin bet or open crash bet.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Bet"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /api/v1/bets/{betId}:
+    parameters:
+      - name: betId
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      summary: Read an operator-owned bet
+      responses:
+        "200":
+          description: Bet state.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Bet"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /api/v1/bets/{betId}/cashout:
+    parameters:
+      - name: betId
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    post:
+      summary: Cash out an open crash bet
+      parameters:
+        - $ref: "#/components/parameters/idempotencyKey"
+      responses:
+        "200":
+          description: Bet settled as cashed_out or lost.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Bet"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+    adminAuth:
+      type: http
+      scheme: bearer
+      description: SPINNIX_ADMIN_KEY. Separate from operator keys.
+  parameters:
+    playerId:
+      name: playerId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 64
+        pattern: "^[A-Za-z0-9._:-]+$"
+    idempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      schema:
+        type: string
+        minLength: 8
+        maxLength: 128
+  schemas:
+    Wallet:
+      type: object
+      required: [playerId, currency, balance, mode]
+      properties:
+        playerId: { type: string }
+        currency: { type: string, const: KES }
+        balance: { type: number, minimum: 0, multipleOf: 0.01 }
+        mode: { type: string, const: sandbox }
+    Bet:
+      type: object
+      required: [id, playerId, game, stake, status, createdAt, wallet]
+      properties:
+        id: { type: string, format: uuid }
+        playerId: { type: string }
+        game: { type: string, enum: [coin, crash] }
+        stake: { type: integer }
+        status: { type: string, enum: [open, settled, cashed_out, lost] }
+        choice: { type: string, enum: [Heads, Tails] }
+        result: { type: string, enum: [Heads, Tails] }
+        payout: { type: number, minimum: 0, multipleOf: 0.01 }
+        multiplier: { type: number, minimum: 1.01, maximum: 50 }
+        createdAt: { type: string, format: date-time }
+        settledAt: { type: string, format: date-time }
+        wallet:
+          $ref: "#/components/schemas/Wallet"
+    Revenue:
+      type: object
+      required: [mode, realMoney, currency, settledBets, totalWagered, totalPayout, netRevenue, targetHouseEdgePercent]
+      properties:
+        mode: { type: string, const: sandbox }
+        realMoney: { type: boolean, const: false }
+        currency: { type: string, const: KES }
+        settledBets: { type: integer, minimum: 0 }
+        totalWagered: { type: number, minimum: 0 }
+        totalPayout: { type: number, minimum: 0 }
+        netRevenue: { type: number }
+        targetHouseEdgePercent: { type: number, const: 5 }
+  responses:
+    Unauthorized:
+      description: Invalid or missing API key.
+    BadRequest:
+      description: Invalid request.
+    Conflict:
+      description: Insufficient funds, invalid bet state, or idempotency conflict.
+    NotFound:
+      description: Resource not found for this operator.
