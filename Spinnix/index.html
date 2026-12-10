@@ -20,7 +20,6 @@
     .logo-mark:before{content:"H"}
     .logo-mark:after{content:"T";transform:rotateY(180deg)}
     .head-actions{display:flex;align-items:center;gap:12px}
-    .head-actions .signup{border-color:#806a9d;color:#e5d7ff}
     .tokens{color:var(--gold);font-size:12px;font-weight:700;white-space:nowrap}
     .btn,.mode,.pick,.mini-pick{border:1px solid var(--line);background:#2a2335;transition:background .15s,border-color .15s}
     .btn{min-height:36px;padding:7px 12px;border-radius:9px;font-size:11px;font-weight:700}
@@ -50,7 +49,7 @@
     .coin-small{display:inline-grid;place-items:center;width:21px;height:21px;margin-right:5px;border-radius:50%;background:var(--gold);color:#302313;font-size:10px}
     .pick[data-pick=Tails] .coin-small{background:#ddd6e7;color:#382f43}
     .coin-stage{display:grid;place-items:center;height:125px;margin:6px 0 0;perspective:700px}
-    .coin{position:relative;width:80px;height:80px;transform-style:preserve-3d;transition:transform 1.75s cubic-bezier(.12,.72,.16,1)}
+    .coin{position:relative;width:80px;height:80px;transform-style:preserve-3d;transition:transform 1.75s cubic-bezier(.55,0,.25,1)}
     .coin-face{position:absolute;inset:0;display:grid;place-items:center;border:4px double #93672f;border-radius:50%;background:radial-gradient(circle at 35% 27%,#ffe8a8,#e0ad4e 58%,#a66c25);color:#503718;font-size:24px;font-weight:900;backface-visibility:hidden;box-shadow:inset 0 0 0 4px #f7d17c45,0 8px 22px #0005}
     .coin-back{transform:rotateY(180deg);background:radial-gradient(circle at 35% 27%,#fff0c1,#e8ba61 58%,#ae762e)}
     .players{padding-top:13px;border-top:1px solid var(--line)}
@@ -61,6 +60,7 @@
     .mini-pick[aria-pressed=true]{border-color:var(--purple);background:#332845;color:#eee5ff}
     .toss{width:100%;min-height:45px;margin-top:14px;border:0;border-radius:9px;background:var(--gold);color:#261b11;font-size:13px;font-weight:800}
     .toss:hover{background:#f6d58f}.toss:disabled{opacity:.7;cursor:wait}
+    .end-game{width:100%;margin-top:7px;color:var(--muted)}
     .wallet{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:11px;padding:9px 10px;border:1px solid var(--line);border-radius:9px;background:#191520}
     .wallet-copy{color:var(--muted);font-size:10px}.wallet-copy strong{margin-left:5px;color:#f2d18a;font-size:11px}
     .wallet .btn{min-height:29px;padding:5px 8px;font-size:10px}
@@ -73,13 +73,13 @@
     .odds-board.crashed{border-color:#b97272}
     .odds-board.cashed-out .odds-label{color:var(--green);font-weight:800}
     .odds-board.crashed .odds-label{color:#f19b9b;font-weight:800}
-    .flight-track{position:relative;width:100%;height:72px;margin:0 auto 4px;background:linear-gradient(90deg,transparent,#b9954a38,transparent) center 50%/100% 1px no-repeat}
-    .flight-coin{position:absolute;top:50%;left:6%;width:46px;height:46px;border:3px double #93672f;border-radius:50%;background:#c99036;box-shadow:0 0 16px #f0c66f4c;transform:translate(-50%,-50%);transform-style:preserve-3d;transition:left .12s linear}
-    .flight-coin:before,.flight-coin:after{position:absolute;inset:1px;display:grid;place-items:center;border:1px solid #a97732;border-radius:50%;background:radial-gradient(circle at 35% 27%,#ffe8a8,#e0ad4e 58%,#a66c25);color:#503718;content:"H";font-size:17px;font-weight:900;backface-visibility:hidden}
+    .flight-track{position:relative;width:100%;height:100px;margin:0 auto 4px}
+    .flight-coin{position:absolute;top:50%;left:50%;width:80px;height:80px;border:4px double #93672f;border-radius:50%;background:#c99036;box-shadow:0 0 24px #f0c66f5c;transform:translate(-50%,-50%);transform-style:preserve-3d}
+    .flight-coin:before,.flight-coin:after{position:absolute;inset:1px;display:grid;place-items:center;border:1px solid #a97732;border-radius:50%;background:radial-gradient(circle at 35% 27%,#ffe8a8,#e0ad4e 58%,#a66c25);color:#503718;content:"H";font-size:30px;font-weight:900;backface-visibility:hidden}
     .flight-coin:after{content:"T";transform:rotateY(180deg)}
-    .flight-coin.spinning{animation:coin-spin .55s linear infinite}
-    .flight-coin.flying-away{animation:coin-away 1s cubic-bezier(.15,.7,.25,1) forwards}
-    .flight-coin.crashing{animation:coin-crash .75s cubic-bezier(.3,.1,.7,.2) forwards}
+    .flight-coin.spinning{animation:coin-spin var(--spin-duration,.7s) linear infinite}
+    .flight-coin.flying-away{animation:coin-away .45s ease-out forwards}
+    .flight-coin.crashing{animation:coin-crash .6s ease-out forwards}
     .odds-label{color:var(--muted);font-size:10px}.multiplier{margin:2px 0;color:var(--gold);font-size:clamp(39px,12vw,58px);font-weight:850;line-height:1.05;letter-spacing:-2px;font-variant-numeric:tabular-nums}
     .odds-message{margin:3px 0 0;color:#aaa2b5;font-size:10px}
     .odds-buttons{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -101,9 +101,9 @@
     .submit{width:100%;margin-top:14px}.disclaimer{margin:9px 0 0;color:#8f879b;font-size:9px;text-align:center}
     @keyframes arrive{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
     @keyframes logo-spin{from{transform:rotateY(0deg)}to{transform:rotateY(360deg)}}
-    @keyframes coin-spin{from{transform:translate(-50%,-50%) rotateY(0deg) rotateZ(-7deg)}to{transform:translate(-50%,-50%) rotateY(360deg) rotateZ(7deg)}}
-    @keyframes coin-away{to{transform:translate(250px,-95px) rotateY(1080deg) rotateZ(35deg) scale(.2);opacity:0}}
-    @keyframes coin-crash{40%{transform:translate(15px,-15px) rotateY(360deg) rotateZ(15deg)}to{transform:translate(15px,80px) rotateY(720deg) rotateZ(100deg) scale(.25);opacity:0}}
+    @keyframes coin-spin{from{transform:translate(-50%,-50%) rotateY(0deg)}to{transform:translate(-50%,-50%) rotateY(360deg)}}
+    @keyframes coin-away{to{transform:translate(-50%,-50%) rotateY(1080deg) scale(1.08);filter:brightness(1.15)}}
+    @keyframes coin-crash{55%{transform:translate(-50%,-50%) rotateY(720deg) rotateZ(8deg)}to{transform:translate(-50%,-50%) rotateY(1080deg) rotateZ(-8deg) scale(.9);filter:brightness(.7)}}
     @media(max-width:420px){.page{width:min(100% - 22px,560px);padding-top:13px}.intro{margin-top:26px}.game{padding:13px}.coin-stage{height:110px}.head-actions{gap:6px}.head-actions .btn{min-height:32px;padding:6px 8px;font-size:10px}.tokens{font-size:10px}}
     @media(max-width:360px){.tokens{display:none}}
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
@@ -113,7 +113,7 @@
   <main class="page">
     <header>
       <div class="logo"><span class="logo-mark" aria-hidden="true"></span><span>Spinnix</span></div>
-      <div class="head-actions"><div class="tokens">✦ <span id="topTokens">1,000</span> tokens</div><button class="btn" id="signInButton">Sign in</button><button class="btn signup" id="signUpButton">Sign up</button></div>
+      <div class="head-actions"><div class="tokens">✦ <span id="topTokens">1,000</span> tokens</div><button class="btn" id="demoInfoButton">Demo info</button></div>
     </header>
     <section class="intro"><h1>Spin a coin.</h1><p>Pick a side. Play with 2–5 people. See who wins.</p></section>
     <section class="game" aria-label="Coin spin game">
@@ -140,12 +140,13 @@
       </div>
       <div class="players"><div class="players-head"><span class="label">Players</span><span>Pass the device for each guest to pick</span></div><div class="player-list" id="playerList"></div></div>
       <button class="toss" id="tossButton">Spin the coin</button>
+      <button class="btn end-game" id="endGameButton" type="button" hidden>End game</button>
       <div class="result" id="result" aria-live="polite"></div>
       </div>
       <div id="soloGame" hidden>
         <p class="solo-intro">Stake once, watch the multiplier climb, and cash out before it crashes.</p>
         <div class="field"><label for="soloStake">Your bet</label><div class="amount"><span>KES</span><input class="input" id="soloStake" type="number" value="50" min="10" max="1000" step="10"></div></div>
-        <p class="solo-hint">10% fee comes off your bet. Payout = remaining bet × multiplier.</p>
+        <p class="solo-hint">5% platform fee comes off your bet. Payout = remaining bet × multiplier.</p>
         <p class="solo-hint">A fresh random crash point is generated for every bet.</p>
         <div class="odds-board" id="oddsBoard" aria-live="polite">
           <div class="flight-track" id="flightTrack"><div class="flight-coin" id="flightCoin" aria-label="Spinning coin"></div></div>
@@ -159,40 +160,31 @@
         </div>
       </div>
       <div class="wallet"><span class="wallet-copy">Demo wallet<strong id="walletBalance">KES 500</strong></span><button class="btn" id="addFundsButton">＋ Add funds</button></div>
-      <p class="notice">Demo only. No real money, M-Pesa transactions, or payouts.</p>
+      <p class="notice">Demo only. Wallet, tokens, bets, and results are local and editable; no accounts, payments, M-Pesa, or payouts exist.</p>
+      <p class="notice">Simulated platform net revenue: <strong id="platformRevenue">KES 0</strong> (settled bets minus payouts; not real earnings).</p>
     </section>
   </main>
   <footer class="copyright">© 2026 Spinnix. All rights reserved.</footer>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <dialog id="authDialog"><form class="dialog-inner" id="authForm">
-    <div class="dialog-head"><div><h2 id="authTitle">Sign in</h2><p id="authDescription">Use your Kenyan phone number and password.</p></div><button class="close" type="button" data-close="authDialog" aria-label="Close">×</button></div>
-    <div class="dialog-fields"><div class="field"><label for="phoneInput">Phone number</label><input class="input" id="phoneInput" type="tel" placeholder="0712 345 678" autocomplete="tel" required></div><div class="field"><label for="passwordInput">Password</label><input class="input" id="passwordInput" type="password" minlength="6" placeholder="At least 6 characters" autocomplete="current-password" required></div></div>
-    <button class="btn submit" id="authSubmit" type="submit">Sign in</button><p class="disclaimer">Prototype only: no account is created and your password is not saved.</p>
-  </form></dialog>
+  <dialog id="demoDialog"><div class="dialog-inner">
+    <div class="dialog-head"><div><h2>Prototype demo</h2><p>This page has no account or payment service.</p></div><button class="close" type="button" data-close="demoDialog" aria-label="Close">×</button></div>
+    <p class="disclaimer">Wallet balances, tokens, bets, and results are simulated in this page, reset when it reloads, and can be changed by the user. Do not enter passwords or treat these values as real funds.</p>
+    <button class="btn submit" type="button" data-close="demoDialog">Got it</button>
+  </div></dialog>
   <dialog id="fundsDialog"><form class="dialog-inner" id="fundsForm">
     <div class="dialog-head"><div><h2>Add demo funds</h2><p>This only changes the demo balance.</p></div><button class="close" type="button" data-close="fundsDialog" aria-label="Close">×</button></div>
-    <div class="dialog-fields"><div class="field"><label for="fundAmount">Amount (KES)</label><input class="input" id="fundAmount" type="number" value="200" min="10" max="1000" step="10" required></div><div class="field"><label for="fundPhone">Phone number</label><input class="input" id="fundPhone" type="tel" placeholder="0712 345 678" autocomplete="tel" required></div></div>
+    <div class="dialog-fields"><div class="field"><label for="fundAmount">Amount (KES)</label><input class="input" id="fundAmount" type="number" value="200" min="10" max="1000" step="10" required></div></div>
     <button class="btn submit" type="submit">Add demo funds</button><p class="disclaimer">No M-Pesa request will be sent.</p>
   </form></dialog>
   <script>
     (function(){
       "use strict";
       var names=["You","Sam","Amina","Kai","Nia"];
-      var state={mode:"free",game:"coin",authMode:"signin",pick:"Heads",guestPicks:[],tokens:1000,balance:500,phone:"",active:null,round:0,finished:false,stake:0,pool:0,fee:0,prize:0,odds:{active:false,timer:null,startedAt:0,crashAt:0,stake:0,fee:0,net:0,multiplier:1}};
+      var state={mode:"free",game:"coin",pick:"Heads",guestPicks:[],tokens:1000,balance:500,platformRevenue:0,active:null,round:0,spinTurns:4,finished:false,stake:0,pool:0,fee:0,prize:0,odds:{active:false,timer:null,startedAt:0,crashAt:0,stake:0,fee:0,net:0,multiplier:1}};
       var $=function(s){return document.querySelector(s);};
       var $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s));};
       var toastTimer;
       function toast(message){$("#toast").textContent=message;$("#toast").classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(function(){$("#toast").classList.remove("show");},2800);}
-      function validPhone(phone){return /^(?:\+?254|0)?[17]\d{8}$/.test(phone.replace(/[\s()-]/g,""));}
-      function openAuth(mode){
-        state.authMode=mode;
-        var signup=mode==="signup";
-        $("#authTitle").textContent=signup?"Create your account":"Sign in";
-        $("#authDescription").textContent=signup?"Sign up with your Kenyan phone number and password.":"Use your Kenyan phone number and password.";
-        $("#authSubmit").textContent=signup?"Sign up":"Sign in";
-        $("#passwordInput").autocomplete=signup?"new-password":"current-password";
-        $("#authDialog").showModal();
-      }
       function renderPlayers(){
         var count=Number($("#playerCount").value);
         while(state.guestPicks.length<count-1)state.guestPicks.push("");
@@ -236,11 +228,12 @@
         state.mode=mode;$$(".mode").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.mode===mode));});
         var comp=mode==="competitive";$("#stakeField").hidden=!comp;
         $("#modeNote").textContent=comp
-          ?"10% fee from the pool · losers are eliminated each round · final winner gets the rest."
+          ?"5% platform fee from the pool · losers are eliminated each round · final winner gets the rest."
           :"Elimination rounds · winner earns 100 tokens; others earn 10.";
         $("#result").classList.remove("show");
       }
       function randomSide(){var bytes=new Uint8Array(1);window.crypto.getRandomValues(bytes);return bytes[0]%2===0?"Heads":"Tails";}
+      function randomSpinTurns(){var bytes=new Uint32Array(1);window.crypto.getRandomValues(bytes);state.spinTurns=Math.min(state.spinTurns+1+(bytes[0]%3),18);return state.spinTurns;}
       function randomCrashPoint(){
         var bytes=new Uint32Array(1);window.crypto.getRandomValues(bytes);
         var chance=(bytes[0]+1)/4294967297;
@@ -258,7 +251,7 @@
         }
         state.odds.multiplier=current;
         $("#multiplier").textContent=formatMultiplier(current);
-        $("#flightCoin").style.left=Math.min(88,6+Math.log(current)*20)+"%";
+        $("#flightCoin").style.setProperty("--spin-duration",Math.max(.12,.7/Math.sqrt(current))+"s");
         $("#cashOutButton").textContent="Cash out · "+money(Math.floor(state.odds.net*current));
         $("#oddsMessage").textContent="Payout now: "+money(Math.floor(state.odds.net*current))+" · cash out before the crash";
       }
@@ -267,13 +260,13 @@
         var stake=Number($("#soloStake").value);
         if(!Number.isInteger(stake)||stake<10||stake>1000){toast("Bet must be from KES 10 to KES 1,000.");return;}
         if(state.balance<stake){toast("Add demo funds to cover your bet.");return;}
-        state.odds.stake=stake;state.odds.fee=Math.floor(stake*.10);state.odds.net=stake-state.odds.fee;
+        state.odds.stake=stake;state.odds.fee=roundCurrency(stake*.05);state.odds.net=stake-state.odds.fee;
         state.odds.crashAt=randomCrashPoint();state.odds.multiplier=1;state.odds.startedAt=performance.now();state.odds.active=true;
-        state.balance-=stake;$("#walletBalance").textContent="KES "+state.balance.toLocaleString("en-KE");
+        state.balance-=stake;$("#walletBalance").textContent=money(state.balance);
         $("#multiplier").textContent="1.00×";$("#oddsLabel").textContent="MULTIPLIER RISING";
         $("#oddsMessage").textContent="Cash out before the crash.";
         var flightCoin=$("#flightCoin");
-        flightCoin.classList.remove("flying-away","crashing");flightCoin.style.left="6%";flightCoin.classList.add("spinning");
+        flightCoin.classList.remove("flying-away","crashing");flightCoin.style.setProperty("--spin-duration",".7s");flightCoin.classList.add("spinning");
         $("#oddsBoard").classList.remove("cashed-out","crashed");$("#oddsBoard").classList.add("running");
         $("#startOddsButton").hidden=true;$("#cashOutButton").hidden=false;$("#cashOutButton").textContent="Cash out";
         $("#soloStake").disabled=true;$("#addFundsButton").disabled=true;lockGameSwitch(true);
@@ -288,11 +281,13 @@
         $("#oddsBoard").classList.add(cashedOut?"cashed-out":"crashed");
         var multiplier=state.odds.multiplier;
         if(cashedOut){
-          var payout=Math.floor(state.odds.net*multiplier);
-          state.balance+=payout;$("#walletBalance").textContent="KES "+state.balance.toLocaleString("en-KE");
+          var payout=Math.floor(state.odds.net*multiplier*100)/100;
+          state.balance+=payout;$("#walletBalance").textContent=money(state.balance);
+          recordPlatformRevenue(state.odds.stake-payout);
           $("#oddsLabel").textContent="CASHED OUT";
           $("#oddsMessage").textContent="You cashed out at "+formatMultiplier(multiplier)+" and receive "+money(payout)+".";
         }else{
+          recordPlatformRevenue(state.odds.stake);
           multiplier=state.odds.crashAt;$("#multiplier").textContent=formatMultiplier(multiplier);
           $("#oddsLabel").textContent="CRASHED";
           $("#oddsMessage").textContent="Crashed at "+formatMultiplier(multiplier)+". Your "+money(state.odds.stake)+" demo bet is lost.";
@@ -309,12 +304,20 @@
         state.odds.multiplier=current;$("#multiplier").textContent=formatMultiplier(current);finishOdds(true);
       }
       function resetGame(){
-        state.pick="Heads";state.guestPicks=[];state.active=null;state.round=0;state.finished=false;
+        state.pick="Heads";state.guestPicks=[];state.active=null;state.round=0;state.spinTurns=4;state.finished=false;
         state.stake=0;state.pool=0;state.fee=0;state.prize=0;
+        $("#endGameButton").hidden=true;$("#endGameButton").disabled=false;
         $$(".pick").forEach(function(p){p.setAttribute("aria-pressed",String(p.dataset.pick==="Heads"));});
         $("#coin").style.transition="none";$("#coin").style.transform="rotateY(0deg)";void $("#coin").offsetWidth;$("#coin").style.transition="";
         $("#result").classList.remove("show");$("#tossButton").textContent="Spin the coin";
         lockSetup(false);lockGameSwitch(false);renderPlayers();
+      }
+      function endGame(){
+        if(state.active===null||state.finished)return;
+        if(state.mode==="competitive"&&state.stake>0){
+          state.balance+=state.stake;$("#walletBalance").textContent=money(state.balance);
+        }
+        resetGame();toast("Game ended. Any unsettled demo stake was returned.");
       }
       function toss(){
         if(state.finished){resetGame();return;}
@@ -329,13 +332,15 @@
         if(initial&&state.mode==="competitive"){
           if(!Number.isInteger(stake)||stake<10||stake>1000){toast("Stake must be from KES 10 to KES 1,000.");return;}
           if(state.balance<stake){toast("Add demo funds to cover your stake.");return;}
-          state.stake=stake;state.pool=count*stake;state.fee=Math.floor(state.pool*0.10);state.prize=state.pool-state.fee;
-          state.balance-=stake;$("#walletBalance").textContent="KES "+state.balance.toLocaleString("en-KE");
+          state.stake=stake;state.pool=count*stake;state.fee=roundCurrency(state.pool*.05);state.prize=state.pool-state.fee;
+          state.balance-=stake;$("#walletBalance").textContent=money(state.balance);
         }
-        if(initial){state.active=current.slice();lockSetup(true);lockGameSwitch(true);}
+        if(initial){state.active=current.slice();lockSetup(true);lockGameSwitch(true);$("#endGameButton").hidden=false;}
         var button=$("#tossButton"),coin=$("#coin");button.disabled=true;button.textContent="Spinning…";
+        $("#endGameButton").disabled=true;
         coin.style.transition="none";coin.style.transform="rotateY(0deg)";void coin.offsetWidth;coin.style.transition="";
-        var landed=randomSide();coin.style.transform="rotateY("+(1800+(landed==="Tails"?180:0))+"deg)";
+        var landed=randomSide(),spinTurns=randomSpinTurns();
+        coin.style.transform="rotateY("+(spinTurns*360+(landed==="Tails"?180:0))+"deg)";
         setTimeout(function(){
           var players=current.map(function(player){
             var index=names.indexOf(player);
@@ -351,9 +356,10 @@
             if(state.active.length===1){
               finalWinner=state.active[0];state.finished=true;
               if(state.mode==="competitive"){
-                if(finalWinner==="You"){state.balance+=state.prize;$("#walletBalance").textContent="KES "+state.balance.toLocaleString("en-KE");}
+               recordPlatformRevenue(state.fee);
+               if(finalWinner==="You"){state.balance+=state.prize;$("#walletBalance").textContent=money(state.balance);}
                 summary=(finalWinner==="You"?"You receive ":finalWinner+" receives ")+money(state.prize)+
-                  ". Pool "+money(state.pool)+"; platform fee "+money(state.fee)+" (10%).";
+                 ". Pool "+money(state.pool)+"; platform fee "+money(state.fee)+" (5%).";
               }else{
                 state.tokens+=finalWinner==="You"?100:10;$("#topTokens").textContent=state.tokens.toLocaleString("en-KE");
                 summary=finalWinner==="You"?"You earned 100 tokens.":"You earned 10 tokens.";
@@ -364,14 +370,23 @@
           }
           var title=finalWinner?(finalWinner==="You"?"You are the winner!":finalWinner+" wins!")
             :"Round "+state.round+" · "+landed+"";
-          var details=players.map(function(player){
+          var result=$("#result"),titleElement=document.createElement("div"),summaryElement=document.createElement("div"),resultList=document.createElement("div");
+          titleElement.className="result-title";titleElement.textContent=title;
+          summaryElement.className="result-summary";summaryElement.textContent=summary;
+          if(state.mode==="competitive"&&!state.finished){
+            summaryElement.appendChild(document.createElement("br"));
+            summaryElement.appendChild(document.createTextNode("Total deposits "+money(state.pool)+" · fee "+money(state.fee)+" · final prize "+money(state.prize)));
+          }
+          resultList.className="result-list";
+          players.forEach(function(player){
             var survives=winners.length===0||winners.indexOf(player)!==-1;
-            return'<div class="result-row"><span>'+player.name+" · "+player.side+'</span><span class="'+(survives?"winner":"")+'">'+(survives?(finalWinner?"Winner":"Still in"):"Eliminated")+"</span></div>";
-          }).join("");
-          $("#result").innerHTML='<div class="result-title">'+title+'</div><div class="result-summary">'+summary+
-            (state.mode==="competitive"?(state.finished?"":'<br>Total deposits '+money(state.pool)+' · fee '+money(state.fee)+' · final prize '+money(state.prize)):"")+
-            '</div><div class="result-list">'+details+"</div>";
-          $("#result").classList.add("show");
+            var row=document.createElement("div"),playerLabel=document.createElement("span"),status=document.createElement("span");
+            row.className="result-row";playerLabel.textContent=player.name+" · "+player.side;
+            status.className=survives?"winner":"";status.textContent=survives?(finalWinner?"Winner":"Still in"):"Eliminated";
+            row.appendChild(playerLabel);row.appendChild(status);resultList.appendChild(row);
+          });
+          result.replaceChildren(titleElement,summaryElement,resultList);
+          result.classList.add("show");
           if(!state.finished){
             state.pick="";
             $$(".pick").forEach(function(p){p.setAttribute("aria-pressed",String(p.dataset.pick===state.pick));});
@@ -379,35 +394,33 @@
             renderPlayers();
             button.textContent="Next spin";
           }else{
-            renderPlayers();button.textContent="New game";lockGameSwitch(false);
+            renderPlayers();button.textContent="New game";lockGameSwitch(false);$("#endGameButton").hidden=true;
           }
+          $("#endGameButton").disabled=state.finished;
           button.disabled=false;
         },1800);
       }
-      function money(amount){return"KES "+Math.floor(amount).toLocaleString("en-KE");}
+      function roundCurrency(amount){return Math.round((amount+Number.EPSILON)*100)/100;}
+      function money(amount){return"KES "+roundCurrency(amount).toLocaleString("en-KE",{maximumFractionDigits:2});}
+      function recordPlatformRevenue(amount){
+        state.platformRevenue=roundCurrency(state.platformRevenue+amount);
+        $("#platformRevenue").textContent=money(state.platformRevenue);
+      }
       $$(".game-choice").forEach(function(b){b.addEventListener("click",function(){setGameType(b.dataset.game);});});
       $$(".mode").forEach(function(b){b.addEventListener("click",function(){setMode(b.dataset.mode);});});
       $$(".pick").forEach(function(b){b.addEventListener("click",function(){state.pick=b.dataset.pick;$$(".pick").forEach(function(p){p.setAttribute("aria-pressed",String(p===b));});renderPlayers();});});
       $("#playerCount").addEventListener("change",renderPlayers);
       $("#playerList").addEventListener("click",function(e){var b=e.target.closest("button[data-player-index]");if(!b)return;state.guestPicks[Number(b.dataset.playerIndex)]=b.dataset.pick;renderPlayers();});
       $("#tossButton").addEventListener("click",toss);
+      $("#endGameButton").addEventListener("click",endGame);
       $("#startOddsButton").addEventListener("click",startOdds);
       $("#cashOutButton").addEventListener("click",cashOut);
-      $("#signInButton").addEventListener("click",function(){if(state.phone){toast("Signed in as •••• "+state.phone.slice(-4)+".");return;}openAuth("signin");});
-      $("#signUpButton").addEventListener("click",function(){openAuth("signup");});
-      $("#authForm").addEventListener("submit",function(e){
-        e.preventDefault();var phone=$("#phoneInput").value.trim();
-        if(!validPhone(phone)){toast("Enter a valid Kenyan phone number.");return;}
-        if($("#passwordInput").value.length<6){toast("Password must have at least 6 characters.");return;}
-        state.phone=phone;$("#passwordInput").value="";$("#authDialog").close();$("#signInButton").textContent="My profile";$("#signUpButton").hidden=true;
-        toast(state.authMode==="signup"?"Demo signup complete. Account details are not saved.":"Demo sign-in complete. Account details are not saved.");
-      });
-      $("#addFundsButton").addEventListener("click",function(){$("#fundPhone").value=state.phone;$("#fundsDialog").showModal();});
+      $("#demoInfoButton").addEventListener("click",function(){$("#demoDialog").showModal();});
+      $("#addFundsButton").addEventListener("click",function(){$("#fundsDialog").showModal();});
       $("#fundsForm").addEventListener("submit",function(e){
         e.preventDefault();var amount=Number($("#fundAmount").value);
         if(!Number.isInteger(amount)||amount<10||amount>1000){toast("Add between KES 10 and KES 1,000.");return;}
-        if(!validPhone($("#fundPhone").value.trim())){toast("Enter a valid Kenyan phone number.");return;}
-        state.balance+=amount;$("#walletBalance").textContent="KES "+state.balance.toLocaleString("en-KE");$("#fundsDialog").close();toast("Demo balance updated. No M-Pesa payment occurred.");
+        state.balance+=amount;$("#walletBalance").textContent=money(state.balance);$("#fundsDialog").close();toast("Demo balance updated. No M-Pesa payment occurred.");
       });
       $$("[data-close]").forEach(function(b){b.addEventListener("click",function(){$("#"+b.dataset.close).close();});});
       $("#sideBlock").hidden=false;
