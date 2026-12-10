@@ -2,6 +2,8 @@
 
 Spinnix is a demo interface and sandbox API for integrating coin and crash games. The API supports operator-scoped wallets, bets, cashouts, and simulated revenue reporting.
 
+**Live demo:** <https://taitatowett.github.io/Spinnix/>
+
 > **Sandbox only:** balances and payouts are simulated. There are no real deposits, payments, or withdrawals. Do not connect real-money balances or use this service for production betting.
 
 ## Requirements
@@ -15,7 +17,7 @@ Spinnix is a demo interface and sandbox API for integrating coin and crash games
 npm start
 ```
 
-Open the demo at <http://127.0.0.1:4173>. The API listens on the same address. Run the test suite with:
+Open the local demo at <http://127.0.0.1:4173>. The API listens on the same address. GitHub Pages hosts only the static demo; it does not run the API. Run the test suite with:
 
 ```sh
 npm test
